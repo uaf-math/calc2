@@ -1,0 +1,385 @@
+\documentclass[12pt]{article}
+
+% Layout.
+\usepackage[top=1.2in, bottom=0.75in, left=1in, right=1in, headheight=1.0in, headsep=0pt]{geometry}
+
+% Fonts.
+\usepackage{mathptmx}
+\usepackage[scaled=0.86]{helvet}
+\renewcommand{\emph}[1]{\textsf{\textbf{#1}}}
+
+% TiKZ.
+\usepackage{tikz, pgfplots}
+\usetikzlibrary{calc}
+\pgfplotsset{my style/.append style={axis x line=middle, axis y line=middle, xlabel={$x$}, ylabel={$y$}}}
+\pgfplotsset{compat=1.16}
+
+% Misc packages.
+\usepackage{amsmath,amssymb,latexsym,bm,array,multicol,enumitem}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepgfplotslibrary{fillbetween}
+\definecolor{solbg}{RGB}{225,240,252}
+\definecolor{solframe}{RGB}{70,130,180}
+\newtcolorbox{solution}[1][]{%
+  breakable, enhanced,
+  colback=solbg, colframe=solframe, boxrule=0.7pt, arc=3pt,
+  left=6pt, right=6pt, top=5pt, bottom=5pt,
+  before skip=6pt, after skip=6pt,
+  fonttitle=\sffamily\bfseries\small, coltitle=white, title={Solution},
+  #1}
+
+% Commands to set various header/footer components.
+\makeatletter
+\def\doctitle#1{\gdef\@doctitle{#1}}
+\doctitle{Use {\tt\textbackslash doctitle\{MY LABEL\}}.}
+\def\docdate#1{\gdef\@docdate{#1}}
+\docdate{Use {\tt\textbackslash docdate\{MY DATE\}}.}
+\def\doccourse#1{\gdef\@doccourse{#1}}
+\let\@doccourse\@empty
+\def\docscoring#1{\gdef\@docscoring{#1}}
+\let\@docscoring\@empty
+\def\docversion#1{\gdef\@docversion{#1}}
+\let\@docversion\@empty
+\makeatother
+
+% Headers and footers layout.
+\makeatletter
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{} % Clears all headers/footers.
+\lhead{\emph{\@doctitle\hfill\@docdate} \medskip
+\ifnum \value{page} > 1\relax\else\\
+\emph{Name: \rule{3.5in}{1pt}\hfill \@docscoring}
+\fi}
+
+\rfoot{\emph{\@docversion}}
+\lfoot{\emph{\@doccourse}}
+\cfoot{\emph{\thepage}}
+\renewcommand{\headrulewidth}{0pt}%
+\makeatother
+
+% Paragraph spacing
+\parindent 0pt
+\parskip 6pt plus 1pt
+
+% A problem is a section-like command. Use \problem{5} for a problem worth 5 points.
+\newcounter{probcount}
+\newcounter{subprobcount}
+\setcounter{probcount}{0}
+
+\newcommand{\problem}[1]{%
+\par
+\addvspace{4pt}%
+\setcounter{subprobcount}{0}%
+\stepcounter{probcount}%
+\makebox[0pt][r]{\emph{\arabic{probcount}.}\hskip1ex}\emph{[#1 points]}\hskip1ex}
+
+\newcommand{\thesubproblem}{\emph{\alph{subprobcount}.}}
+
+% Subproblems are an enumerate-like environment with a consistent
+% numbering scheme.  Use \begin{subproblems}\item...\item...\end{subproblems}
+\newenvironment{subproblems}{%
+\begin{enumerate}[itemindent=8pt,leftmargin=0pt]%
+\setcounter{enumi}{\value{subprobcount}}%
+\renewcommand{\labelenumi}{\emph{\textsl{\alph{enumi})}} \,}%
+}%
+{%
+\setcounter{subprobcount}{\value{enumi}}%
+\end{enumerate}%
+}
+
+% Blanks for answers in normal and math mode.
+\newcommand{\blank}[1]{\rule{#1}{0.75pt}}
+\newcommand{\mblank}[1]{\underline{\hspace{#1}}}
+\def\emptybox(#1,#2){\framebox{\parbox[c][#2]{#1}{\rule{0pt}{0pt}}}}
+
+% Misc.
+\renewcommand{\d}{\displaystyle}
+\newcommand{\ds}{\displaystyle}
+\newcommand{\threeopts}{{\small \hspace{-6mm} $\begin{matrix} \text{\textsc{converges}} \\ \text{\textsc{absolutely}} \end{matrix}$ \qquad\qquad $\begin{matrix} \text{\textsc{converges}} \\ \text{\textsc{conditionally}} \end{matrix}$ \qquad\qquad \textsc{diverges}} \bigskip}
+
+
+\newcommand{\ba}{\mathbf{a}}
+\newcommand{\bb}{\mathbf{b}}
+\newcommand{\bc}{\mathbf{c}}
+\newcommand{\bi}{\mathbf{i}}
+\newcommand{\bj}{\mathbf{j}}
+\newcommand{\bk}{\mathbf{k}}
+\newcommand{\bn}{\mathbf{n}}
+\newcommand{\br}{\mathbf{r}}
+\newcommand{\bu}{\mathbf{u}}
+\newcommand{\bv}{\mathbf{v}}
+\newcommand{\bw}{\mathbf{w}}
+
+\newcommand{\bT}{\mathbf{T}}
+
+\newcommand{\ip}[2]{\mathrm{\left<#1,#2\right>}}
+\newcommand{\vv}[2]{\mathrm{\left<#1,#2\right>}}
+\newcommand{\vvv}[3]{\mathrm{\left<#1,#2,#3\right>}}
+
+
+\doctitle{Math 252: Midterm 2 Solutions}
+\docdate{12 November, 2026}
+\doccourse{}
+\docversion{Solutions}
+\docscoring{\fbox{{\LARGE \strut}\hspace{0.8in} / 100}}
+
+\begin{document}
+90 minutes maximum.  No aids (book, calculator, etc.) are permitted.
+Show all work and use proper notation for full credit.  Answers should
+be in reasonably-simplified form.  100 points possible.  You are welcome to use your work from any problem
+on any subsequent problem so long as you cite it.
+
+\begin{enumerate}
+
+\item Evaluate the following integrals.
+  \begin{enumerate}
+  \item \emph{[6 pts]} $\ds \int_1^{\infty} \frac{\ln(x)}{x} \, dx$
+\begin{solution}
+With $u=\ln x$, $du=\frac{dx}{x}$:
+\begin{align*}
+\int_1^{\infty}\frac{\ln x}{x}\,dx&=\lim_{t\to\infty}\int_1^{t}\frac{\ln x}{x}\,dx
+=\lim_{t\to\infty}\left[\frac{(\ln x)^2}{2}\right]_1^t\\[2pt]
+&=\lim_{t\to\infty}\frac{(\ln t)^2}{2}=\infty.
+\end{align*}
+$\boxed{\text{The integral diverges.}}$
+\end{solution}
+
+    \vfill
+    
+  \item \emph{[6 pts]} $\ds \int_0^{\pi/2} \sec^2(x) \, dx$
+\begin{solution}
+$\sec^2 x$ is unbounded at $x=\pi/2$, so the integral is improper:
+\begin{align*}
+\int_0^{\pi/2}\sec^2 x\,dx&=\lim_{t\to\pi/2^-}\int_0^{t}\sec^2 x\,dx
+=\lim_{t\to\pi/2^-}\big[\tan x\big]_0^t\\[2pt]
+&=\lim_{t\to\pi/2^-}\tan t=\infty.
+\end{align*}
+$\boxed{\text{The integral diverges.}}$
+\end{solution}
+
+    \vfill
+  \end{enumerate}
+
+  \newpage
+
+\item Determine whether each of the following series
+  converges or diverges. If the series converges, find its sum/limit.
+  \begin{enumerate}
+  \item \emph{[6 pts]} $\ds \sum_{n=2}^{\infty} \frac{3}{4^n}$
+\begin{solution}
+Reindex to start at $n=0$:
+\[
+\sum_{n=2}^{\infty}\frac{3}{4^n}=\sum_{n=0}^{\infty}\frac{3}{4^{n+2}}=\sum_{n=0}^{\infty}\frac{3}{16}\left(\frac14\right)^n.
+\]
+Geometric with $a=\frac{3}{16}$ and $r=\frac14$, $|r|<1$:
+\[
+\sum_{n=2}^{\infty}\frac{3}{4^n}=\frac{3/16}{1-1/4}=\frac{3/16}{3/4}=\boxed{\frac14}\quad\text{(converges)}.
+\]
+\end{solution}
+
+    \vfill
+    
+  \item \emph{[6 pts]} $\ds \sum_{k=1}^{\infty} \left( \frac{1}{3^k} - \frac{1}{3^{k+1}} \right)$
+\begin{solution}
+The partial sums telescope:
+\[
+s_n=\left(\tfrac13-\tfrac19\right)+\left(\tfrac19-\tfrac1{27}\right)+\cdots+\left(\tfrac1{3^n}-\tfrac1{3^{n+1}}\right)=\frac13-\frac1{3^{n+1}}.
+\]
+So $\ds\lim_{n\to\infty}s_n=\boxed{\frac13}$ (converges).
+\end{solution}
+
+    \vfill
+    
+  \end{enumerate}
+
+  \newpage
+
+\item Determine whether each of the following series converges or
+  diverges.
+  \begin{enumerate}
+  \item \emph{[7 pts]} $\ds \sum_{n=1}^{\infty} \frac{\ln(n)}{n}$
+\begin{solution}
+For $n\ge3$, $\ln n>1$, so
+\[
+\frac{\ln n}{n}>\frac1n>0.
+\]
+$\sum \frac1n$ diverges ($p$-series, $p=1$).
+
+By the Comparison Test, $\boxed{\text{the original series diverges.}}$
+
+\emph{Alternative (Integral Test).} $f(x)=\frac{\ln x}{x}$ is positive and continuous for $x\ge 3$, and
+$f'(x)=\frac{1-\ln x}{x^2}<0$ for $x>e$, so $f$ is decreasing for $x\ge3$. Since
+$\int_1^{\infty}f(x)\,dx$ diverges (Problem 1a) and $\int_1^3 f(x)\,dx$ is finite, $\int_3^{\infty}f(x)\,dx$
+diverges, so the series diverges by the Integral Test.\quad\checkmark
+\end{solution}
+
+    \vfill
+    \vfill
+    
+  \item \emph{[7 pts]} $\ds \sum_{n=50}^{\infty} \frac{3n+2}{n^3-5n}$
+\begin{solution}
+The terms are positive for $n\ge 50$. Limit compare with $b_n=\frac1{n^2}$:
+\[
+\lim_{n\to\infty}\frac{(3n+2)/(n^3-5n)}{1/n^2}=\lim_{n\to\infty}\frac{3n^3+2n^2}{n^3-5n}=3,
+\]
+which is finite and positive. $\sum\frac1{n^2}$ converges ($p$-series, $p=2>1$), so by the Limit Comparison Test
+$\boxed{\text{the original series converges.}}$
+\end{solution}
+
+    \vfill
+    \vfill
+    
+  \item \emph{[4 pts]} $\ds \sum_{n=1}^{\infty} e^{\pi/n}$
+\begin{solution}
+$\ds\lim_{n\to\infty}e^{\pi/n}=e^0=1\neq0$, so by the Divergence Test $\boxed{\text{the series diverges.}}$
+\end{solution}
+
+    \vfill
+  \end{enumerate}
+
+  \newpage
+
+\item Determine whether each of the following series converges
+  conditionally, converges absolutely, or diverges.
+  \begin{enumerate}
+  \item \emph{[8 pts]} $\ds \sum_{n=1}^{\infty} \frac{(-1)^{n+1}\ln(n)}{n}$
+\begin{solution}
+\emph{Absolute convergence.} $\ds\sum\left|\frac{(-1)^{n+1}\ln n}{n}\right|=\sum\frac{\ln n}{n}$ diverges (Problem 3a).
+
+\emph{Alternating Series Test} with $b_n=\frac{\ln n}{n}>0$ for $n\ge2$:
+\begin{itemize}[leftmargin=14pt,topsep=2pt,itemsep=2pt]
+\item By L'H\^opital's rule, $\ds\lim_{x\to\infty}\frac{\ln x}{x}=\lim_{x\to\infty}\frac{1/x}{1}=0$.
+\item With $f(x)=\frac{\ln x}{x}$, $\ds f'(x)=\frac{1-\ln x}{x^2}<0$ for $x>e$, so $b_n$ is decreasing for $n\ge3$.
+\end{itemize}
+So the series converges, but not absolutely: $\boxed{\text{converges conditionally.}}$
+\end{solution}
+
+    \vfill
+    
+  \item \emph{[6 pts]} $\ds \sum_{n=0}^{\infty} \left( -\frac{1}{n!} \right)^n$
+\begin{solution}
+\[
+\lim_{n\to\infty}\sqrt[n]{\left|\left(-\frac1{n!}\right)^n\right|}=\lim_{n\to\infty}\frac1{n!}=0<1.
+\]
+By the Root Test, $\boxed{\text{the series converges absolutely.}}$
+\end{solution}
+
+    \vfill
+  \end{enumerate}
+
+  \newpage
+
+\item Consider the power series $\ds \sum_{k=0}^{\infty} \frac{(-1)^k(x-1)^k}{4^k}$
+  \begin{enumerate}
+  \item \emph{[2 pts]} What is the center of the power series?
+\begin{solution}
+$\boxed{x=1}$
+\end{solution}
+
+    \vfill
+    
+  \item \emph{[8 pts]} Find the radius of convergence.
+\begin{solution}
+Ratio Test with $a_k=\dfrac{(-1)^k(x-1)^k}{4^k}$:
+\[
+\lim_{k\to\infty}\left|\frac{a_{k+1}}{a_k}\right|=\lim_{k\to\infty}\left|\frac{(x-1)^{k+1}}{4^{k+1}}\cdot\frac{4^k}{(x-1)^k}\right|=\frac{|x-1|}{4}.
+\]
+This is $<1$ exactly when $|x-1|<4$, so $\boxed{R=4}$.
+\end{solution}
+
+    \vfill
+    \vfill
+    \vfill
+    
+  \item \emph{[8 pts]} Find the interval of convergence.
+\begin{solution}
+From (b) the series converges for $-3<x<5$. Check the endpoints.
+
+$x=5$: $\ds\sum_{k=0}^{\infty}\frac{(-1)^k4^k}{4^k}=\sum_{k=0}^{\infty}(-1)^k$, which diverges by the Divergence Test.
+
+$x=-3$: $\ds\sum_{k=0}^{\infty}\frac{(-1)^k(-4)^k}{4^k}=\sum_{k=0}^{\infty}1$, which diverges by the Divergence Test.
+
+Interval of convergence: $\boxed{(-3,\,5)}$.
+\end{solution}
+
+    \vfill
+    \vfill
+    \vfill
+  \end{enumerate}
+
+  \newpage
+
+\item \emph{[10 points]} Use the fact that $\ds \frac{1}{1-x} = \sum_{n=0}^{\infty} x^n$
+  to find a
+  power series representation for $\ds f(x) = \frac{x^5}{1+2x}$.
+\begin{solution}
+Replace $x$ by $-2x$:
+\[
+\frac1{1+2x}=\frac1{1-(-2x)}=\sum_{n=0}^{\infty}(-2x)^n=\sum_{n=0}^{\infty}(-2)^nx^n,\qquad |{-2x}|<1 \iff |x|<\tfrac12.
+\]
+Multiply by $x^5$:
+\[
+\boxed{\frac{x^5}{1+2x}=\sum_{n=0}^{\infty}(-2)^n x^{n+5},\quad |x|<\tfrac12.}
+\]
+\end{solution}
+
+  \vfill
+  
+\item Consider the function $f(x) = e^{-2x}$.
+  \begin{enumerate}
+  \item \emph{[8 pts]} Find the Maclaurin series for $f$.
+\begin{solution}
+\[
+f'(x)=-2e^{-2x},\;\; f''(x)=4e^{-2x},\;\; f'''(x)=-8e^{-2x},\;\;\ldots,\;\; f^{(n)}(x)=(-2)^ne^{-2x},
+\]
+so $f^{(n)}(0)=(-2)^n$ and
+\[
+\boxed{e^{-2x}=\sum_{n=0}^{\infty}\frac{f^{(n)}(0)}{n!}x^n=\sum_{n=0}^{\infty}\frac{(-2)^n x^n}{n!}.}
+\]
+\end{solution}
+
+    \vfill
+    
+  \item \emph{[8 pts]} Find the $2$nd order Taylor polynomial for $f$ centered at $x=1$.
+\begin{solution}
+From (a), $f^{(n)}(x)=(-2)^ne^{-2x}$, so
+\[
+f(1)=e^{-2},\quad f'(1)=-2e^{-2},\quad f''(1)=4e^{-2}.
+\]
+\begin{align*}
+T_2(x)&=f(1)+f'(1)(x-1)+\frac{f''(1)}{2!}(x-1)^2\\[2pt]
+&=\boxed{e^{-2}-2e^{-2}(x-1)+2e^{-2}(x-1)^2.}
+\end{align*}
+\end{solution}
+
+    \vfill
+  \end{enumerate}
+
+  \newpage
+
+\item BONUS (5 points) Find a power series representation for
+  $\ds g(x) = \frac{8x^5+5x^4}{(1+2x)^2}$. HINT: Use your answer to
+  problem 6.
+\begin{solution}
+With $f(x)=\dfrac{x^5}{1+2x}$ from Problem 6,
+\[
+f'(x)=\frac{5x^4(1+2x)-2x^5}{(1+2x)^2}=\frac{8x^5+5x^4}{(1+2x)^2}=g(x).
+\]
+Differentiate the series from Problem 6 term by term:
+\[
+\boxed{g(x)=\sum_{n=0}^{\infty}(n+5)(-2)^n x^{n+4},\quad |x|<\tfrac12.}
+\]
+\end{solution}
+
+  
+  
+\end{enumerate}
+
+\end{document}
+%%% Local Variables:
+%%% mode: LaTeX
+%%% TeX-master: t
+%%% End:

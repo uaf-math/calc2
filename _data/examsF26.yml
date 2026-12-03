@@ -6,3 +6,8 @@ exams:
   cont: 2.7, 3.1, 3.2, 3.3, 3.4
   blank: mt1.pdf
   solutions: mt1-s.pdf 
+- name: Midterm Exam 2
+  sections: 3.7, 5.1, 5.2, 5.3, 5.4,
+  cont: 5.5, 5.6, 6.1, 6.2, 6.3
+  blank: mt2.pdf
+  solutions: mt2-s.pdf 
